@@ -17,7 +17,7 @@ struct DeviceDetailView: View {
                 InfoRow(label: "Connector", value: device.connector, icon: "cable.connector", iconColor: .gray)
             }
             Section("Display") {
-                InfoRow(label: "Display", value: device.display, icon: "display", iconColor: .purple)
+                InfoRow(label: "Display", value: device.display, icon: "display", iconColor: .purple, valueLineLimit: nil)
             }
             Section("Features") {
                 InfoRow(label: "Face ID", value: device.faceID ? "Yes" : "No", icon: "faceid", iconColor: .green)
