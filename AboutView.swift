@@ -19,6 +19,7 @@ struct AboutView: View {
         ("battery.100", .green, "Battery Level & Status"),
         ("internaldrive", .gray, "Storage Usage"),
         ("cpu", .indigo, "CPU & Memory Performance"),
+        ("waveform.path.ecg", .indigo, "Performance Diagnostics"),
         ("wifi", .blue, "Network Status"),
         ("display", .purple, "Display Details"),
         ("lock.shield.fill", .green, "Biometric Security"),

@@ -1,0 +1,103 @@
+import XCTest
+
+final class CPUYSmokeTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testNewDeviceEntries() {
+        let cases = [
+            ("iPhone 18 Pro Max", "A20 Pro", "6.9-inch OLED, 120Hz ProMotion"),
+            ("iPhone Duo", "A20 Pro", "7.6-inch folding OLED and 5.4-inch outer OLED, up to 120Hz"),
+            ("iPad mini (A20 Pro)", "A20 Pro", "8.5-inch Super Retina XDR OLED")
+        ]
+        for (name, chip, display) in cases {
+            let app = XCUIApplication()
+            app.launch()
+            app.tabBars.buttons["More"].tap()
+            app.staticTexts["Device Encyclopedia"].tap()
+            let search = app.searchFields.firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: 10))
+            search.tap()
+            search.typeText(name)
+            let result = app.staticTexts[name]
+            XCTAssertTrue(result.waitForExistence(timeout: 5))
+            result.tap()
+            XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts[chip].exists)
+            let displayValue = app.staticTexts[display]
+            scrollTo(displayValue, in: app)
+            XCTAssertTrue(displayValue.isHittable)
+            screenshot(name)
+            app.terminate()
+        }
+    }
+
+    func testDiagnosticRecordingHistoryAndComparison() {
+        let app = XCUIApplication()
+        app.launch()
+        openDiagnostics(in: app)
+        let start = app.buttons["Start 60-Second Diagnostic"]
+        let recording = app.staticTexts["Recording…"]
+        let cpu = app.switches["Include CPU test"]
+
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        XCTAssertTrue(recording.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Live Readings"].waitForExistence(timeout: 5))
+        screenshot("diagnostic-recording")
+        XCTAssertTrue(start.waitForExistence(timeout: 75))
+        XCTAssertFalse(app.staticTexts["Completed diagnostics appear here."].exists)
+
+        cpu.tap()
+        start.tap()
+        XCTAssertTrue(recording.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.waitForExistence(timeout: 75))
+
+        app.terminate()
+        app.launch()
+        openDiagnostics(in: app)
+        let compare = app.buttons["Compare Selected Sessions"]
+        let toggles = app.switches.matching(identifier: "diagnosticComparisonToggle")
+        XCTAssertTrue(toggles.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(toggles.count, 2)
+        for index in 0..<2 {
+            let toggle = toggles.element(boundBy: index)
+            scrollTo(toggle, in: app)
+            XCTAssertTrue(toggle.isHittable)
+            toggle.tap()
+        }
+        scrollTo(compare, in: app)
+        XCTAssertTrue(compare.isHittable)
+        compare.tap()
+        XCTAssertTrue(app.navigationBars["Comparison"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["RAM"].exists || app.staticTexts["RAM"].exists)
+        screenshot("diagnostic-comparison")
+        let summary = app.staticTexts["Peak Used RAM"].firstMatch
+        scrollTo(summary, in: app)
+        XCTAssertTrue(summary.isHittable)
+    }
+
+    private func openDiagnostics(in app: XCUIApplication) {
+        app.tabBars.buttons["Performance"].tap()
+        let entry = app.staticTexts["Performance Diagnostics"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10))
+        scrollTo(entry, in: app)
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["Diagnostics"].waitForExistence(timeout: 5))
+    }
+
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 {
+            if element.isHittable { return }
+            app.swipeUp()
+        }
+    }
+
+    private func screenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

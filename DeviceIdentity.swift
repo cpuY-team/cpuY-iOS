@@ -12,7 +12,7 @@ enum DeviceIdentity {
         let chip: String
     }
 
-    /// iPhone1,1 ... iPhone18,5 (the original 2007 iPhone through the 2026 iPhone 17e / iPhone Air lineup).
+    /// Hardware identifiers for the models in the device encyclopedia.
     private static let table: [String: Match] = [
         "iPhone1,1": Match(marketingName: "iPhone (1st generation)", chip: "Samsung S5L8900"),
         "iPhone1,2": Match(marketingName: "iPhone 3G", chip: "Samsung S5L8900"),
@@ -77,6 +77,28 @@ enum DeviceIdentity {
         "iPhone18,3": Match(marketingName: "iPhone 17", chip: "A19"),
         "iPhone18,4": Match(marketingName: "iPhone Air", chip: "A19 Pro"),
         "iPhone18,5": Match(marketingName: "iPhone 17e", chip: "A19"),
+        "iPhone19,2": Match(marketingName: "iPhone 18 Pro", chip: "A20 Pro"),
+        "iPhone19,3": Match(marketingName: "iPhone 18 Pro Max", chip: "A20 Pro"),
+        "iPhone19,7": Match(marketingName: "iPhone 18 Pro Max", chip: "A20 Pro"),
+        "iPhone19,4": Match(marketingName: "iPhone Duo", chip: "A20 Pro"),
+        "iPad16,1": Match(marketingName: "iPad mini (A17 Pro)", chip: "A17 Pro"),
+        "iPad16,2": Match(marketingName: "iPad mini (A17 Pro)", chip: "A17 Pro"),
+        "iPad15,7": Match(marketingName: "iPad (A16)", chip: "A16"),
+        "iPad15,8": Match(marketingName: "iPad (A16)", chip: "A16"),
+        "iPad15,3": Match(marketingName: "iPad Air 11-inch (M3)", chip: "M3"),
+        "iPad15,4": Match(marketingName: "iPad Air 11-inch (M3)", chip: "M3"),
+        "iPad15,5": Match(marketingName: "iPad Air 13-inch (M3)", chip: "M3"),
+        "iPad15,6": Match(marketingName: "iPad Air 13-inch (M3)", chip: "M3"),
+        "iPad17,1": Match(marketingName: "iPad Pro 11-inch (M5)", chip: "M5"),
+        "iPad17,2": Match(marketingName: "iPad Pro 11-inch (M5)", chip: "M5"),
+        "iPad17,3": Match(marketingName: "iPad Pro 13-inch (M5)", chip: "M5"),
+        "iPad17,4": Match(marketingName: "iPad Pro 13-inch (M5)", chip: "M5"),
+        "iPad16,8": Match(marketingName: "iPad Air 11-inch (M4)", chip: "M4"),
+        "iPad16,9": Match(marketingName: "iPad Air 11-inch (M4)", chip: "M4"),
+        "iPad16,10": Match(marketingName: "iPad Air 13-inch (M4)", chip: "M4"),
+        "iPad16,11": Match(marketingName: "iPad Air 13-inch (M4)", chip: "M4"),
+        "iPad19,1": Match(marketingName: "iPad mini (A20 Pro)", chip: "A20 Pro"),
+        "iPad19,2": Match(marketingName: "iPad mini (A20 Pro)", chip: "A20 Pro"),
     ]
 
     /// The raw identifier from `uname()`, e.g. "iPhone17,2", or "x86_64"/"arm64" in the Simulator.

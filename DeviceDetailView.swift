@@ -6,7 +6,7 @@ struct DeviceDetailView: View {
     var body: some View {
         List {
             Section("General") {
-                InfoRow(label: "Name", value: device.name, icon: "iphone", iconColor: .blue)
+                InfoRow(label: "Name", value: device.name, icon: device.name.hasPrefix("iPad") ? "ipad" : "iphone", iconColor: .blue)
                 InfoRow(label: "Release Year", value: "\(device.year)", icon: "calendar", iconColor: .red)
             }
             Section("Hardware") {
