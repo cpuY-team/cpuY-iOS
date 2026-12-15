@@ -5,7 +5,7 @@ final class CPUYSmokeTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testNewDeviceEntries() {
+    func testDeviceEntries() {
         let cases = [
             ("iPhone 18 Pro Max", "A20 Pro", "6.9-inch OLED, 120Hz ProMotion"),
             ("iPhone Duo", "A20 Pro", "7.6-inch folding OLED and 5.4-inch outer OLED, up to 120Hz"),
@@ -16,7 +16,12 @@ final class CPUYSmokeTests: XCTestCase {
             app.launch()
             app.tabBars.buttons["More"].tap()
             app.staticTexts["Device Encyclopedia"].tap()
+            XCTAssertTrue(app.navigationBars["Encyclopedia"].waitForExistence(timeout: 10))
             let search = app.searchFields.firstMatch
+            if !search.isHittable { app.swipeDown() }
+            if !search.exists && app.buttons["Search"].firstMatch.isHittable {
+                app.buttons["Search"].firstMatch.tap()
+            }
             XCTAssertTrue(search.waitForExistence(timeout: 10))
             search.tap()
             search.typeText(name)
@@ -50,6 +55,7 @@ final class CPUYSmokeTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Completed diagnostics appear here."].exists)
 
         cpu.tap()
+        XCTAssertEqual(cpu.value as? String, "1")
         start.tap()
         XCTAssertTrue(recording.waitForExistence(timeout: 5))
         XCTAssertTrue(start.waitForExistence(timeout: 75))
@@ -57,15 +63,15 @@ final class CPUYSmokeTests: XCTestCase {
         app.terminate()
         app.launch()
         openDiagnostics(in: app)
-        let compare = app.buttons["Compare Selected Sessions"]
-        let toggles = app.switches.matching(identifier: "diagnosticComparisonToggle")
-        XCTAssertTrue(toggles.firstMatch.waitForExistence(timeout: 10))
-        XCTAssertEqual(toggles.count, 2)
+        let compare = app.staticTexts["Compare Selected Sessions"].firstMatch
+        let rows = app.buttons.matching(identifier: "diagnosticComparisonSession")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(rows.count, 2)
         for index in 0..<2 {
-            let toggle = toggles.element(boundBy: index)
-            scrollTo(toggle, in: app)
-            XCTAssertTrue(toggle.isHittable)
-            toggle.tap()
+            let row = rows.element(boundBy: index)
+            scrollTo(row, in: app)
+            XCTAssertTrue(row.isHittable)
+            row.tap()
         }
         scrollTo(compare, in: app)
         XCTAssertTrue(compare.isHittable)
@@ -76,6 +82,9 @@ final class CPUYSmokeTests: XCTestCase {
         let summary = app.staticTexts["Peak Used RAM"].firstMatch
         scrollTo(summary, in: app)
         XCTAssertTrue(summary.isHittable)
+        let cpuResult = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " ms")).firstMatch
+        scrollTo(cpuResult, in: app)
+        XCTAssertTrue(cpuResult.isHittable)
     }
 
     private func openDiagnostics(in app: XCUIApplication) {

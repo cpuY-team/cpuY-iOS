@@ -26,7 +26,7 @@ struct DeviceEncyclopediaView: View {
                 ContentUnavailableView.search(text: search)
             }
         }
-        .searchable(text: $search, prompt: "Model or chip")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Model or chip")
         .navigationTitle("Encyclopedia")
         .navigationBarTitleDisplayMode(.inline)
         .task { loadDevices() }
@@ -50,7 +50,7 @@ struct DeviceEncyclopediaView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(device.name).font(.headline)
-                    Text("\(device.year) · \(device.chip)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(String(device.year)) · \(device.chip)").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if device.name == currentDeviceName {

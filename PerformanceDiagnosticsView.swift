@@ -176,17 +176,36 @@ struct PerformanceDiagnosticsView: View {
             if sessions.count >= 2 {
                 Section("Compare Sessions") {
                     ForEach(sessions) { session in
-                        Toggle(isOn: selection(for: session.id)) {
-                            DiagnosticSessionLabel(session: session)
+                        let selected = comparison.contains(session.id)
+                        Button {
+                            if selected {
+                                comparison.remove(session.id)
+                            } else if comparison.count < 2 {
+                                comparison.insert(session.id)
+                            }
+                        } label: {
+                            HStack {
+                                DiagnosticSessionLabel(session: session)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
                         }
-                        .accessibilityIdentifier("diagnosticComparisonToggle")
-                        .disabled(comparison.count == 2 && !comparison.contains(session.id))
+                        .accessibilityIdentifier("diagnosticComparisonSession")
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .disabled(comparison.count == 2 && !selected)
                     }
-                    if comparison.count == 2 {
-                        NavigationLink("Compare Selected Sessions") {
-                            DiagnosticResults(sessions: sessions.filter { comparison.contains($0.id) })
-                        }
-                    } else {
+                    NavigationLink {
+                        DiagnosticResults(sessions: sessions.filter { comparison.contains($0.id) })
+                    } label: {
+                        Text("Compare Selected Sessions")
+                    }
+                    .accessibilityIdentifier("diagnosticCompare")
+                    .disabled(comparison.count != 2)
+                    if comparison.count < 2 {
                         Text("Select two sessions to compare.")
                             .foregroundStyle(.secondary)
                     }
@@ -208,18 +227,6 @@ struct PerformanceDiagnosticsView: View {
         .onDisappear { stopCapture() }
         .alert("Could Not Update History", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
-        }
-    }
-
-    private func selection(for id: UUID) -> Binding<Bool> {
-        Binding {
-            comparison.contains(id)
-        } set: { selected in
-            if selected && comparison.count < 2 {
-                comparison.insert(id)
-            } else if !selected {
-                comparison.remove(id)
-            }
         }
     }
 
