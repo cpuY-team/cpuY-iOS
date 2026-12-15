@@ -1,16 +1,32 @@
-cpuY is an app for ios (and probably android later) with no ads and free
+# cpuY (iOS)
 
-but what is cpuY. cpuY is a app made for monitor your phone 
+**cpuY** is a free, open-source, and 100% ad-free system monitoring app for iOS *(with an Android version already out and for testing here : https://cpuy-test.ct.ws/ )*.
 
-you can see: storage,RAM,and info about your phone,cpu AND NOW WITH WIDGET
+It lets you quickly check key hardware and system details on your iPhone:
+- **Storage:** Used and available disk space.
+- **RAM:** Live memory usage and availability.
+- **Device Info:** Detailed specifications about your phone and iOS version.
+- **CPU Info:** Chipset identification and processor details.
+- **Widgets:** View your device stats directly from your iOS Home Screen.
 
-developed on my macbook air from early 2015 with macos 15 
+---
 
-ia usage: cpu information why did i use ia for this: because it would take too long to search and put the correct thing and i still need to correct the ia writing
+## Development Environment
+
+Developed and built on an **Early 2015 MacBook Air** running **macOS 15**.
+
+---
+
+## AI Usage Disclosure
+
+AI was used to help generate the **encyclopedia information database** because manually researching and entering every chipset specification would take too long. All AI-generated content is manually reviewed and corrected for accuracy.
+
+---
+
+## Important Notices & Naming Rules
+
+- **Ports & Forks:** Please **ask me first** before creating a port or building a new application based on this codebase.
+- **No 100% AI Clones:** If your application is made **fully by AI**, **Please do not use the name `cpuY`**.
 
 
-
-WARNING ask me first before doing a port/an aplication based on my code 
-also if your app is made fully by ia dont use the name cpuY 
-
-Copyright (c) 2026 Nathan and cpuY team
+Copyright (c) 2026 **Nathan** and **cpuY team**
