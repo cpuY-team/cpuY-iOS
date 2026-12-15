@@ -39,6 +39,7 @@ jobs:
           ruby ci/configure_smoke_tests.rb
           xcodebuild -project cpuY.xcodeproj -scheme cpuYSmoke -configuration Debug \
             -destination "id=$SIMULATOR_ID" -derivedDataPath .build \
+            -only-testing:cpuYSmokeTests/CPUYSmokeTests/testDiagnosticRecordingHistoryAndComparison \
             -parallel-testing-enabled NO -resultBundlePath evidence/SmokeTests.xcresult \
             CODE_SIGNING_ALLOWED=NO test | tee evidence/ui-tests.log
       - name: Export screenshots

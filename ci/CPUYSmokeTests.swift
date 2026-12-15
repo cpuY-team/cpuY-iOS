@@ -54,8 +54,9 @@ final class CPUYSmokeTests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 75))
         XCTAssertFalse(app.staticTexts["Completed diagnostics appear here."].exists)
 
-        cpu.tap()
-        XCTAssertEqual(cpu.value as? String, "1")
+        cpu.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        let cpuEnabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: cpu)
+        XCTAssertEqual(XCTWaiter.wait(for: [cpuEnabled], timeout: 5), .completed)
         start.tap()
         XCTAssertTrue(recording.waitForExistence(timeout: 5))
         XCTAssertTrue(start.waitForExistence(timeout: 75))
