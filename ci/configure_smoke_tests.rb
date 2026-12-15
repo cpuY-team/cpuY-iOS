@@ -7,6 +7,7 @@ ui_tests.add_dependency(app)
 ui_tests.build_configurations.each do |config|
   config.build_settings.merge!(
     "GENERATE_INFOPLIST_FILE" => "YES",
+    "PRODUCT_NAME" => "cpuYSmokeTests",
     "PRODUCT_BUNDLE_IDENTIFIER" => "com.cpuYteam.cpuY.SmokeTests",
     "SWIFT_VERSION" => "5.0",
     "TEST_TARGET_NAME" => app.name,
