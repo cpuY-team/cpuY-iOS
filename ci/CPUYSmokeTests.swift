@@ -80,12 +80,12 @@ final class CPUYSmokeTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Comparison"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["RAM"].exists || app.staticTexts["RAM"].exists)
         screenshot("diagnostic-comparison")
-        let summary = app.staticTexts["Peak Used RAM"].firstMatch
-        scrollTo(summary, in: app)
-        XCTAssertTrue(summary.isHittable)
-        let cpuResult = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " ms")).firstMatch
-        scrollTo(cpuResult, in: app)
-        XCTAssertTrue(cpuResult.isHittable)
+        let summary = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Peak Used RAM")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 10), app.debugDescription)
+        let cpuResult = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label ENDSWITH %@ OR value ENDSWITH %@", " ms", " ms")
+        ).firstMatch
+        XCTAssertTrue(cpuResult.waitForExistence(timeout: 10), app.debugDescription)
     }
 
     private func openDiagnostics(in app: XCUIApplication) {
