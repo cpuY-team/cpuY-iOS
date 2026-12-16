@@ -13,6 +13,7 @@
 		D89038AA302C743B005CD6A3 /* InfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890389C302C743B005CD6A3 /* InfoRow.swift */; };
 		D89038AB302C743B005CD6A3 /* cpuYApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8903897302C743B005CD6A3 /* cpuYApp.swift */; };
 		D89038AC302C743B005CD6A3 /* PerformanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89038A1302C743B005CD6A3 /* PerformanceView.swift */; };
+		D89038CA302C743B005CD6A3 /* PerformanceDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89038CB302C743B005CD6A3 /* PerformanceDiagnosticsView.swift */; };
 		D89038AD302C743B005CD6A3 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89038A0302C743B005CD6A3 /* NetworkView.swift */; };
 		D89038AE302C743B005CD6A3 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890389E302C743B005CD6A3 /* MainTabView.swift */; };
 		D89038AF302C743B005CD6A3 /* InfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D890389D302C743B005CD6A3 /* InfoView.swift */; };
@@ -79,6 +80,7 @@
 		D890389F302C743B005CD6A3 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
 		D89038A0302C743B005CD6A3 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		D89038A1302C743B005CD6A3 /* PerformanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceView.swift; sourceTree = "<group>"; };
+		D89038CB302C743B005CD6A3 /* PerformanceDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceDiagnosticsView.swift; sourceTree = "<group>"; };
 		D89038A3302C743B005CD6A3 /* ScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenView.swift; sourceTree = "<group>"; };
 		D89038A4302C743B005CD6A3 /* SecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
 		D89038A5302C743B005CD6A3 /* StorageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageView.swift; sourceTree = "<group>"; };
@@ -161,6 +163,7 @@
 				D890389F302C743B005CD6A3 /* MoreView.swift */,
 				D89038A0302C743B005CD6A3 /* NetworkView.swift */,
 				D89038A1302C743B005CD6A3 /* PerformanceView.swift */,
+				D89038CB302C743B005CD6A3 /* PerformanceDiagnosticsView.swift */,
 				D89038A3302C743B005CD6A3 /* ScreenView.swift */,
 				D89038A4302C743B005CD6A3 /* SecurityView.swift */,
 				D89038A5302C743B005CD6A3 /* StorageView.swift */,
@@ -309,6 +312,7 @@
 				D89038AA302C743B005CD6A3 /* InfoRow.swift in Sources */,
 				D89038AB302C743B005CD6A3 /* cpuYApp.swift in Sources */,
 				D89038AC302C743B005CD6A3 /* PerformanceView.swift in Sources */,
+				D89038CA302C743B005CD6A3 /* PerformanceDiagnosticsView.swift in Sources */,
 				D89038AD302C743B005CD6A3 /* NetworkView.swift in Sources */,
 				D89038AE302C743B005CD6A3 /* MainTabView.swift in Sources */,
 				D89038AF302C743B005CD6A3 /* InfoView.swift in Sources */,
@@ -478,7 +482,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"cpuY/Preview Content\"";
 				DEVELOPMENT_TEAM = C4B7ZCWKVK;
 				ENABLE_PREVIEWS = YES;
@@ -494,7 +498,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cpuYteam.cpuY;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -511,7 +515,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "\"cpuY/Preview Content\"";
 				DEVELOPMENT_TEAM = C4B7ZCWKVK;
 				ENABLE_PREVIEWS = YES;
@@ -527,7 +531,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cpuYteam.cpuY;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -542,7 +546,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = C4B7ZCWKVK;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = weedget/Info.plist;
@@ -554,7 +558,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cpuYteam.cpuY.weedget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -573,7 +577,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = C4B7ZCWKVK;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = weedget/Info.plist;
@@ -585,7 +589,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 4.0;
+				MARKETING_VERSION = 4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.cpuYteam.cpuY.weedget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

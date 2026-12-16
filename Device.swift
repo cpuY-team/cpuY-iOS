@@ -1,7 +1,7 @@
 import Foundation
 
 struct Device: Codable, Identifiable {
-    let id = UUID()
+    var id: String { name }
     let name: String
     let year: Int
     let chip: String

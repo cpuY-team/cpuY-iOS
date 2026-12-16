@@ -6,6 +6,7 @@ struct InfoRow: View {
     let value: String
     var icon: String? = nil
     var iconColor: Color = .accentColor
+    var valueLineLimit: Int? = 2
 
     var body: some View {
         HStack(spacing: 12) {
@@ -17,7 +18,7 @@ struct InfoRow: View {
             Text(value)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.trailing)
-                .lineLimit(2)
+                .lineLimit(valueLineLimit)
         }
         .padding(.vertical, icon == nil ? 0 : 2)
         .contentShape(Rectangle())
