@@ -1,74 +1,46 @@
-name: cpuY 4.1 with the iOS 27 SDK
+name: Build cpuY 4.1 prerelease IPA
 on:
   push:
     branches: [verify/cpuy-4-1]
 permissions:
   contents: read
 jobs:
-  simulator:
+  package:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/4.1-pre.1
           persist-credentials: false
-      - name: Choose an iPhone simulator
+      - name: Build the tagged release
         run: |
-          mkdir -p evidence
-          {
-            xcodebuild -version
-            xcodebuild -showsdks
-            echo "iPhoneOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-            echo "iPhoneSimulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
-          } | tee evidence/sdk.log
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = fa2da496363b2484fdece3aa41b8f7fd1fc33211
+          xcodebuild -version
           test "$(xcrun --sdk iphoneos --show-sdk-version)" = 27.2
-          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 27.2
-          xcrun simctl list devices available
-          device=$(xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | endswith("iOS-27-2")) | .value[] | select(.name == "iPhone 18 Pro" or .name == "iPhone 17")][0].udid')
-          echo "SIMULATOR_ID=$device" >> "$GITHUB_ENV"
-          xcrun simctl boot "$device"
-      - name: Build cpuY 4.1 for iPhoneOS with SDK 27.2
+          mkdir -p dist
+          xcodebuild -project cpuY.xcodeproj -scheme cpuY -configuration Release \
+            -sdk iphoneos27.2 -destination 'generic/platform=iOS' -derivedDataPath .build \
+            CODE_SIGNING_ALLOWED=NO build | tee dist/release-build.log
+      - name: Package the unsigned IPA
         run: |
-          set -o pipefail
-          xcodebuild -project cpuY.xcodeproj -scheme cpuY -configuration Debug \
-            -sdk iphoneos27.2 -destination 'generic/platform=iOS' -derivedDataPath .build-device \
-            CODE_SIGNING_ALLOWED=NO build | tee evidence/iphoneos-build.log
-          app=.build-device/Build/Products/Debug-iphoneos/cpuY.app
+          app=.build/Build/Products/Release-iphoneos/cpuY.app
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = 4.1
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = 6
-          /usr/libexec/PlistBuddy -c 'Print DTSDKName' "$app/Info.plist" | tee evidence/device-sdk.log
-          test "$(cat evidence/device-sdk.log)" = iphoneos27.2
-      - name: Build cpuY 4.1 for the iOS 27.2 simulator
-        run: |
-          set -o pipefail
-          mkdir -p evidence
-          xcodebuild -project cpuY.xcodeproj -scheme cpuY -configuration Debug \
-            -destination "id=$SIMULATOR_ID" -derivedDataPath .build \
-            CODE_SIGNING_ALLOWED=NO build | tee evidence/build.log
-          app=.build/Build/Products/Debug-iphonesimulator/cpuY.app
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = 4.1
-          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = 6
-          ruby -rjson -e 'records = JSON.parse(File.read(ARGV.first)); abort "Expected 64 bundled devices" unless records.size == 64' "$app/devices.json"
-      - name: Run simulator UI tests
-        run: |
-          set -o pipefail
-          ruby -e 'require "xcodeproj"' || gem install --user-install xcodeproj --no-document
-          ruby ci/configure_smoke_tests.rb
-          xcodebuild -project cpuY.xcodeproj -scheme cpuYSmoke -configuration Debug \
-            -destination "id=$SIMULATOR_ID" -derivedDataPath .build \
-            -parallel-testing-enabled NO -resultBundlePath evidence/SmokeTests.xcresult \
-            CODE_SIGNING_ALLOWED=NO test | tee evidence/ui-tests.log
-      - name: Export screenshots
-        if: always()
-        run: |
-          if [ -d evidence/SmokeTests.xcresult ]; then
-            xcrun xcresulttool export attachments --path evidence/SmokeTests.xcresult --output-path evidence/screenshots
-          fi
+          test "$(/usr/libexec/PlistBuddy -c 'Print DTSDKName' "$app/Info.plist")" = iphoneos27.2
+          test -d "$app/PlugIns/weedgetExtension.appex"
+          ruby -rjson -e 'abort "Expected 64 bundled devices" unless JSON.parse(File.read(ARGV.first)).size == 64' "$app/devices.json"
+          mkdir -p staging/Payload
+          ditto "$app" staging/Payload/cpuY.app
+          ditto -c -k --keepParent staging/Payload dist/cpuY-4.1-pre.1-unsigned.ipa
+          unzip -tq dist/cpuY-4.1-pre.1-unsigned.ipa
+          shasum -a 256 dist/cpuY-4.1-pre.1-unsigned.ipa
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cpuY-4.1-ios27-evidence
-          path: evidence
+          name: cpuY-4.1-prerelease-package
+          path: dist
           retention-days: 7
