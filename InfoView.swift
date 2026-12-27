@@ -1,10 +1,9 @@
 import SwiftUI
 import Metal
-import AVFoundation
 
 struct InfoView: View {
     private let identity = DeviceIdentity.current
-    private let cameras = InfoView.availableCameras()
+    private let cameras = CameraInfo.all()
 
     var body: some View {
         NavigationStack {
@@ -38,7 +37,7 @@ struct InfoView: View {
                         // Front and back cameras can share a lens name, so names aren't unique IDs.
                         ForEach(cameras.indices, id: \.self) { index in
                             let camera = cameras[index]
-                            InfoRow(label: camera.name, value: camera.position, icon: "camera.fill", iconColor: .pink)
+                            InfoRow(label: camera.lens, value: camera.summary, icon: "camera.fill", iconColor: .pink)
                         }
                     }
                 }
@@ -106,46 +105,5 @@ struct InfoView: View {
 
     private var gpuName: String {
         MTLCreateSystemDefaultDevice()?.name ?? "Unavailable"
-    }
-
-    private static func availableCameras() -> [(name: String, position: String)] {
-        let deviceTypes: [AVCaptureDevice.DeviceType] = [
-            .builtInWideAngleCamera,
-            .builtInUltraWideCamera,
-            .builtInTelephotoCamera,
-            .builtInTrueDepthCamera
-        ]
-        let discovery = AVCaptureDevice.DiscoverySession(deviceTypes: deviceTypes, mediaType: .video, position: .unspecified)
-        return discovery.devices
-            .sorted { lensSortOrder($0.deviceType) < lensSortOrder($1.deviceType) }
-            .map { device in
-                let position: String
-                switch device.position {
-                case .back: position = "Back"
-                case .front: position = "Front"
-                default: position = "Unspecified"
-                }
-                return (lensLabel(device.deviceType), position)
-            }
-    }
-
-    private static func lensLabel(_ type: AVCaptureDevice.DeviceType) -> String {
-        switch type {
-        case .builtInUltraWideCamera: return "Ultra Wide"
-        case .builtInWideAngleCamera: return "Wide"
-        case .builtInTelephotoCamera: return "Telephoto"
-        case .builtInTrueDepthCamera: return "TrueDepth (Face ID)"
-        default: return "Camera"
-        }
-    }
-
-    private static func lensSortOrder(_ type: AVCaptureDevice.DeviceType) -> Int {
-        switch type {
-        case .builtInUltraWideCamera: return 0
-        case .builtInWideAngleCamera: return 1
-        case .builtInTelephotoCamera: return 2
-        case .builtInTrueDepthCamera: return 3
-        default: return 4
-        }
     }
 }

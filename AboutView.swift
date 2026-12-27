@@ -24,6 +24,7 @@ struct AboutView: View {
         ("display", .purple, "Display Details"),
         ("lock.shield.fill", .green, "Biometric Security"),
         ("book.pages.fill", .orange, "Device Encyclopedia"),
+        ("sparkles", .purple, "Ask cpuY (On-Device AI)"),
     ]
 
     var body: some View {

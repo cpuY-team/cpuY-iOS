@@ -1,7 +1,7 @@
 name: cpuY 4.1 build and tests (iOS SDK 27.2+)
 on:
   push:
-    branches: [verify/cpuy-4-1]
+    branches: [verify/cpuy-4-1, feature/local-ai]
 permissions:
   contents: read
 env:
@@ -48,6 +48,10 @@ jobs:
             env.puts "DEVELOPER_DIR=#{developer_dir}", "IOS_SDK=#{device_sdk}", "SIMULATOR_ID=#{device["udid"]}"
           end
           RUBY
+      - name: Check encyclopedia search used by Ask cpuY
+        run: |
+          xcrun swiftc Device.swift DeviceSearch.swift ci/device-search/main.swift -o "$RUNNER_TEMP/device-search"
+          "$RUNNER_TEMP/device-search" devices.json
       - name: Build the pushed commit for iPhoneOS (Release)
         run: |
           set -o pipefail

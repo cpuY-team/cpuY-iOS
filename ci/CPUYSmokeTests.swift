@@ -104,6 +104,18 @@ final class CPUYSmokeTests: XCTestCase {
         XCTAssertTrue(start.exists)
     }
 
+    func testAskOpensOrExplainsWhyUnavailable() {
+        let app = XCUIApplication()
+        app.launch()
+        app.tabBars.buttons["More"].tap()
+        app.staticTexts["Ask cpuY"].tap()
+        XCTAssertTrue(app.navigationBars["Ask cpuY"].waitForExistence(timeout: 10))
+        let ready = app.descendants(matching: .any)["askField"].firstMatch
+        let unavailable = app.staticTexts["Ask cpuY Unavailable"]
+        XCTAssertTrue(ready.waitForExistence(timeout: 5) || unavailable.waitForExistence(timeout: 5), app.debugDescription)
+        screenshot("ask-cpuy")
+    }
+
     private func openDiagnostics(in app: XCUIApplication) {
         app.tabBars.buttons["Performance"].tap()
         let entry = app.staticTexts["Performance Diagnostics"]
