@@ -139,7 +139,7 @@ struct PerformanceDiagnosticsView: View {
                     .disabled(scenePhase != .active)
                 }
                 if interrupted {
-                    Text("Recording stopped when cpuY left the foreground. Start again to capture a full session.")
+                    Text("Recording stopped because you left this screen or cpuY left the foreground. Start again to capture a full session.")
                         .foregroundStyle(.secondary)
                 }
             } footer: {
@@ -163,6 +163,7 @@ struct PerformanceDiagnosticsView: View {
                     } label: {
                         DiagnosticSessionLabel(session: session)
                     }
+                    .disabled(runID != nil)
                 }
                 .onDelete { offsets in
                     delete(ids: Set(offsets.map { sessions[$0].id }))
@@ -204,7 +205,7 @@ struct PerformanceDiagnosticsView: View {
                         Text("Compare Selected Sessions")
                     }
                     .accessibilityIdentifier("diagnosticCompare")
-                    .disabled(comparison.count != 2)
+                    .disabled(comparison.count != 2 || runID != nil)
                     if comparison.count < 2 {
                         Text("Select two sessions to compare.")
                             .foregroundStyle(.secondary)
@@ -219,12 +220,9 @@ struct PerformanceDiagnosticsView: View {
             await capture(id: currentRunID)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active && runID != nil {
-                stopCapture()
-                interrupted = true
-            }
+            if phase != .active { interruptCapture() }
         }
-        .onDisappear { stopCapture() }
+        .onDisappear { interruptCapture() }
         .alert("Could Not Update History", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
         }
@@ -260,6 +258,13 @@ struct PerformanceDiagnosticsView: View {
         samples.removeAll()
     }
 
+    /// Stops a recording the user didn't cancel, so the view can explain what happened.
+    private func interruptCapture() {
+        guard runID != nil else { return }
+        stopCapture()
+        interrupted = true
+    }
+
     @MainActor
     private func capture(id: UUID) async {
         guard runID == id, scenePhase == .active, !Task.isCancelled else { return }
@@ -292,7 +297,7 @@ struct PerformanceDiagnosticsView: View {
             }
             stopCapture()
         } catch {
-            if runID == id { stopCapture() }
+            if runID == id { interruptCapture() }
         }
     }
 

@@ -74,11 +74,28 @@ final class DeviceStatusActivityManager {
         // are written via @AppStorage, so listen broadly rather than wiring a
         // dedicated notification per toggle.
         NotificationCenter.default.addObserver(self, selector: #selector(reevaluate), name: UserDefaults.didChangeNotification, object: nil)
-        reevaluate()
+        adoptExistingActivity()
+        startOrUpdateOrEnd()
     }
 
-    @objc private func reevaluate() {
-        startOrUpdateOrEnd()
+    /// Live Activities outlive the app process, so after a relaunch pick up the one
+    /// already on screen instead of requesting a duplicate, and end any leftovers.
+    private func adoptExistingActivity() {
+        let running = Activity<DeviceStatusActivityAttributes>.activities.filter {
+            $0.activityState == .active || $0.activityState == .stale
+        }
+        guard let current = running.first else { return }
+        activity = current
+        for leftover in running.dropFirst() {
+            Task { await leftover.end(nil, dismissalPolicy: .immediate) }
+        }
+        startTimer()
+    }
+
+    /// Some of these notifications (thermal, power state) can arrive off the main thread,
+    /// so hop to the main actor before touching state or scheduling the timer.
+    @objc private nonisolated func reevaluate() {
+        Task { @MainActor [weak self] in self?.startOrUpdateOrEnd() }
     }
 
     private func activeReasons(battery: SystemStats.Battery, thermalState: ProcessInfo.ThermalState) -> [DeviceStatusReason] {
