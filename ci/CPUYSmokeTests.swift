@@ -88,6 +88,22 @@ final class CPUYSmokeTests: XCTestCase {
         XCTAssertTrue(cpuResult.waitForExistence(timeout: 10), app.debugDescription)
     }
 
+    func testLeavingDiagnosticsExplainsStoppedRecording() {
+        let app = XCUIApplication()
+        app.launch()
+        openDiagnostics(in: app)
+        let start = app.buttons["Start 60-Second Diagnostic"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        XCTAssertTrue(app.staticTexts["Recording…"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Info"].tap()
+        XCTAssertTrue(app.navigationBars["Info"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Performance"].tap()
+        let notice = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Recording stopped because")).firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.exists)
+    }
+
     private func openDiagnostics(in app: XCUIApplication) {
         app.tabBars.buttons["Performance"].tap()
         let entry = app.staticTexts["Performance Diagnostics"]
