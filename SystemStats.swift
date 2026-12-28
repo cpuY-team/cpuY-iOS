@@ -5,6 +5,7 @@ import UIKit
 /// Shared between the cpuY app and the cpuY widget extension so both read
 /// hardware state (RAM, battery) through the same code instead of duplicating
 /// the low-level mach calls.
+/// who is low-level ? me, you, iphone, bootrom, SEP be more precise next time
 enum SystemStats {
     struct Memory {
         let usedGB: Double
