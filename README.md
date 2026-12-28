@@ -13,7 +13,7 @@ It lets you quickly check key hardware and system details on your iPhone:
 
 ## Development Environment
 
-Developed and built on an **Early 2015 MacBook Air** running **macOS 15**.
+*originally* Developed and built on an **Early 2015 MacBook Air** running **macOS 15**.
 
 ---
 
