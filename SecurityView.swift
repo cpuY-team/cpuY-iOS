@@ -49,6 +49,7 @@ struct SecurityView: View {
             "/private/var/lib/apt",
             "/private/var/lib/cydia",
             "/bin/bash"
+          //"/root/amogOS"
         ]
         if suspiciousPaths.contains(where: { FileManager.default.fileExists(atPath: $0) }) {
             return true
