@@ -19,7 +19,7 @@ It lets you quickly check key hardware and system details on your iPhone:
 
 ## AI Usage Disclosure
 
-AI was used to help generate the **encyclopedia information database** because manually researching and entering every chipset specification would take too long. All AI-generated content is manually reviewed and corrected for accuracy.
+AI was used to help to fix bugs, add stuff that im not capable of doing and to generate the **encyclopedia information database** because manually researching and entering every chipset specification would take too long. All AI-generated content is manually reviewed and corrected for accuracy.
 
 ---
 
