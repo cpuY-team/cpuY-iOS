@@ -123,7 +123,8 @@ struct PerformanceView: View {
             (.apple3, "Apple3"),
             (.apple2, "Apple2"),
             (.apple1, "Apple1")
-        ]
+// so many apples in there...
+         ]
         for (family, label) in families where device.supportsFamily(family) {
             return label
         }
