@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct LiveActivitySettingsView: View {
+    @ObservedObject private var manager = DeviceStatusActivityManager.shared
+    @Environment(\.openURL) private var openURL
     @AppStorage(LiveActivitySettings.chargingEnabledKey) private var chargingEnabled = true
     @AppStorage(LiveActivitySettings.lowBatteryEnabledKey) private var lowBatteryEnabled = true
     @AppStorage(LiveActivitySettings.lowBatteryThresholdKey) private var lowBatteryThreshold = 0.20
@@ -10,6 +12,15 @@ struct LiveActivitySettingsView: View {
 
     var body: some View {
         List {
+            Section {
+                InfoRow(label: "Status", value: statusText, icon: "dot.radiowaves.left.and.right", iconColor: statusColor)
+                if manager.status == .turnedOff, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("Open Settings") { openURL(url) }
+                }
+            } footer: {
+                Text(statusDetail)
+            }
+
             Section {
                 Toggle(isOn: $manualPinEnabled) {
                     Label {
@@ -83,5 +94,31 @@ struct LiveActivitySettingsView: View {
         }
         .navigationTitle("Live Activity")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var statusText: String {
+        switch manager.status {
+        case .active: return "Active"
+        case .waiting: return "Waiting"
+        case .turnedOff: return "Turned Off"
+        case .failed: return "Not Started"
+        }
+    }
+
+    private var statusColor: Color {
+        switch manager.status {
+        case .active: return .green
+        case .waiting: return .gray
+        case .turnedOff, .failed: return .red
+        }
+    }
+
+    private var statusDetail: String {
+        switch manager.status {
+        case .active: return "Lock your device or leave cpuY to see it. iOS hides it from the Dynamic Island while cpuY is open."
+        case .waiting: return "None of the conditions you enabled below are true right now."
+        case .turnedOff: return "Live Activities are turned off for cpuY in the Settings app."
+        case .failed(let reason): return reason
+        }
     }
 }
