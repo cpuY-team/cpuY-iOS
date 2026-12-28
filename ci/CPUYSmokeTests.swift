@@ -116,6 +116,36 @@ final class CPUYSmokeTests: XCTestCase {
         screenshot("ask-cpuy")
     }
 
+    func testPinnedLiveActivityStartsAndSurvivesRelaunch() {
+        let app = XCUIApplication()
+        app.launch()
+        openLiveActivitySettings(in: app)
+        let pin = app.switches["Keep Pinned to Dynamic Island"]
+        let active = app.staticTexts["Active"]
+        XCTAssertTrue(pin.waitForExistence(timeout: 10))
+        pin.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(active.waitForExistence(timeout: 10), app.debugDescription)
+        screenshot("live-activity-settings")
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        screenshot("live-activity-home-screen")
+
+        app.launch()
+        openLiveActivitySettings(in: app)
+        XCTAssertTrue(active.waitForExistence(timeout: 10), app.debugDescription)
+        pin.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Waiting"].waitForExistence(timeout: 10), app.debugDescription)
+    }
+
+    private func openLiveActivitySettings(in app: XCUIApplication) {
+        app.tabBars.buttons["More"].tap()
+        let entry = app.staticTexts["Live Activity"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 10))
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["Live Activity"].waitForExistence(timeout: 5))
+    }
+
     private func openDiagnostics(in app: XCUIApplication) {
         app.tabBars.buttons["Performance"].tap()
         let entry = app.staticTexts["Performance Diagnostics"]
