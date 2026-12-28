@@ -67,6 +67,20 @@ jobs:
           done
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = 4.1
           ruby -rjson -e 'abort "Expected 64 bundled devices" unless JSON.parse(File.read(ARGV.first)).size == 64' "$app/devices.json"
+      - name: Package the unsigned test IPA
+        run: |
+          mkdir -p staging/Payload dist
+          ditto .build-device/Build/Products/Release-iphoneos/cpuY.app staging/Payload/cpuY.app
+          ipa="dist/cpuY-${GITHUB_SHA::7}-unsigned.ipa"
+          ditto -c -k --keepParent staging/Payload "$ipa"
+          unzip -tq "$ipa"
+          shasum -a 256 "$ipa" | tee "$ipa.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpuY-unsigned-ipa
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
       - name: Run simulator UI tests
         run: |
           set -o pipefail
