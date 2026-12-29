@@ -1,5 +1,6 @@
 import Foundation
 import ActivityKit
+import Combine
 import UIKit
 
 /// User-configurable toggles for which conditions are allowed to start a
@@ -46,8 +47,20 @@ enum LiveActivitySettings {
 /// activity left running while the app is fully backgrounded for a long time
 /// won't keep refreshing until the app is reopened.
 @MainActor
-final class DeviceStatusActivityManager {
+final class DeviceStatusActivityManager: ObservableObject {
     static let shared = DeviceStatusActivityManager()
+
+    enum Status: Equatable {
+        case active
+        /// Nothing the user enabled is currently true.
+        case waiting
+        /// Live Activities are turned off for cpuY in the Settings app.
+        case turnedOff
+        case failed(String)
+    }
+
+    /// Shown in LiveActivitySettingsView, so a refused start isn't silent.
+    @Published private(set) var status: Status = .waiting
 
     /// Battery level at or below which a low-battery alert (sound/banner) fires,
     /// separate from — and stricter than — the user's configurable Low Battery
@@ -74,12 +87,55 @@ final class DeviceStatusActivityManager {
         // are written via @AppStorage, so listen broadly rather than wiring a
         // dedicated notification per toggle.
         NotificationCenter.default.addObserver(self, selector: #selector(reevaluate), name: UserDefaults.didChangeNotification, object: nil)
-        reevaluate()
-    }
-
-    @objc private func reevaluate() {
+        // iOS only starts Live Activities while the app is in the foreground, and it may not
+        // be there yet when this runs at launch, so try again each time the app becomes active.
+        NotificationCenter.default.addObserver(self, selector: #selector(appDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
+        adoptExistingActivity()
         startOrUpdateOrEnd()
     }
+
+    /// Live Activities outlive the app process, so after a relaunch pick up the one
+    /// already on screen instead of requesting a duplicate, and end any leftovers.
+    private func adoptExistingActivity() {
+        let running = Activity<DeviceStatusActivityAttributes>.activities.filter {
+            $0.activityState == .active || $0.activityState == .stale
+        }
+        guard let current = running.first else { return }
+        activity = current
+        for leftover in running.dropFirst() {
+            Task { await leftover.end(nil, dismissalPolicy: .immediate) }
+        }
+        startTimer()
+    }
+
+    /// Some of these notifications (thermal, power state) can arrive off the main thread,
+    /// so hop to the main actor before touching state or scheduling the timer.
+    @objc private nonisolated func reevaluate() {
+        Task { @MainActor [weak self] in self?.startOrUpdateOrEnd() }
+    }
+
+    @objc private nonisolated func appDidBecomeActive() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            // The system ends activities after a few hours and the user can swipe them away.
+            if let state = activity?.activityState, state == .ended || state == .dismissed {
+                activity = nil
+            }
+            if activity == nil { adoptExistingActivity() }
+            startOrUpdateOrEnd()
+        }
+    }
+
+    private func setStatus(_ newStatus: Status) {
+        if status != newStatus { status = newStatus }
+    }
+
+    /// Some sideloading tools strip app extensions, and the widget extension draws the activity.
+    private static let hasWidgetExtension: Bool = {
+        guard let plugIns = Bundle.main.builtInPlugInsURL,
+              let contents = try? FileManager.default.contentsOfDirectory(at: plugIns, includingPropertiesForKeys: nil) else { return false }
+        return contents.contains { $0.pathExtension == "appex" }
+    }()
 
     private func activeReasons(battery: SystemStats.Battery, thermalState: ProcessInfo.ThermalState) -> [DeviceStatusReason] {
         var reasons: [DeviceStatusReason] = []
@@ -173,14 +229,23 @@ final class DeviceStatusActivityManager {
             alertedThermalCritical = false
             alertedLowBatteryCritical = false
             end()
+            setStatus(.waiting)
             return
         }
 
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard Self.hasWidgetExtension else {
+            setStatus(.failed("This copy of cpuY was installed without its widget extension. Reinstall it and keep app extensions."))
+            return
+        }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            setStatus(.turnedOff)
+            return
+        }
 
         let alert = pendingAlert(for: reasons, battery: battery, thermalState: thermalState)
 
         if let activity {
+            setStatus(.active)
             if let alert {
                 Task { await activity.update(ActivityContent(state: content, staleDate: nil), alertConfiguration: alert) }
             } else {
@@ -194,6 +259,7 @@ final class DeviceStatusActivityManager {
             do {
                 let newActivity = try Activity.request(attributes: attributes, content: ActivityContent(state: content, staleDate: nil))
                 activity = newActivity
+                setStatus(.active)
                 // The alert-configured `request(...)` overload needs iOS 26; to alert on the very
                 // first appearance too (not just later updates) on our iOS 18.2 minimum, follow the
                 // plain request with an immediate alert-configured update instead.
@@ -202,7 +268,10 @@ final class DeviceStatusActivityManager {
                 }
                 startTimer()
             } catch {
-                print("Failed to start Device Status Live Activity: \(error)")
+                // Nothing was shown, so let the alert fire once a later attempt succeeds.
+                alertedThermalCritical = false
+                alertedLowBatteryCritical = false
+                setStatus(.failed(error.localizedDescription))
             }
         }
     }

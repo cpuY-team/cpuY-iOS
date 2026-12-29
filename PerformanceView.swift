@@ -34,6 +34,18 @@ struct PerformanceView: View {
                     InfoRow(label: "CPU Cores", value: "\(ProcessInfo.processInfo.activeProcessorCount)", icon: "square.grid.3x3", iconColor: .orange)
                 }
 
+                Section("Diagnostics") {
+                    NavigationLink {
+                        PerformanceDiagnosticsView()
+                    } label: {
+                        Label {
+                            Text("Performance Diagnostics")
+                        } icon: {
+                            IconBadge(systemName: "waveform.path.ecg", color: .indigo)
+                        }
+                    }
+                }
+
                 Section {
                     InfoRow(label: "Thermal State", value: thermalStateText, icon: thermalStateIcon, iconColor: thermalStateColor)
                     InfoRow(label: "Low Power Mode", value: lowPowerMode ? "On" : "Off", icon: "bolt.slash.fill", iconColor: lowPowerMode ? .yellow : .gray)

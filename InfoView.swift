@@ -35,7 +35,9 @@ struct InfoView: View {
 
                 if !cameras.isEmpty {
                     Section("Cameras") {
-                        ForEach(cameras, id: \.name) { camera in
+                        // Front and back cameras can share a lens name, so names aren't unique IDs.
+                        ForEach(cameras.indices, id: \.self) { index in
+                            let camera = cameras[index]
                             InfoRow(label: camera.name, value: camera.position, icon: "camera.fill", iconColor: .pink)
                         }
                     }
@@ -70,7 +72,8 @@ struct InfoView: View {
     }
 
     private var uptimeText: String {
-        let seconds = Int(ProcessInfo.processInfo.systemUptime)
+        // Unlike ProcessInfo.systemUptime, this clock keeps counting while the device sleeps.
+        let seconds = Int(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1_000_000_000)
         let days = seconds / 86400
         let hours = (seconds % 86400) / 3600
         let minutes = (seconds % 3600) / 60

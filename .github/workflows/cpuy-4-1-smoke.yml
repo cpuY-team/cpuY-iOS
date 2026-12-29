@@ -1,0 +1,87 @@
+name: cpuY 4.1 build and tests (iOS SDK 27.2+)
+on:
+  push:
+    branches: [verify/cpuy-4-1]
+permissions:
+  contents: read
+env:
+  MINIMUM_IOS_SDK: "27.2"
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select the newest Xcode and require the minimum iOS SDK
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          ruby <<'RUBY' | tee evidence/sdk.log
+          require "json"
+          version = ->(text) { Gem::Version.new(text) }
+          minimum = version.(ENV.fetch("MINIMUM_IOS_SDK"))
+          sdk_of = lambda do |developer_dir, sdk|
+            text = IO.popen({ "DEVELOPER_DIR" => developer_dir }, ["xcrun", "--sdk", sdk, "--show-sdk-version"], err: File::NULL, &:read).strip
+            text.empty? ? version.("0") : version.(text)
+          end
+          installed = Dir["/Applications/Xcode*.app"].reject { |app| app =~ /beta/i }
+                        .map { |app| File.realpath(app) }.uniq.map { |app| "#{app}/Contents/Developer" }
+          developer_dir = installed.max_by { |dir| sdk_of.(dir, "iphoneos") } or abort "No Xcode found"
+          device_sdk = sdk_of.(developer_dir, "iphoneos")
+          simulator_sdk = sdk_of.(developer_dir, "iphonesimulator")
+          puts "Xcode: #{developer_dir}", "iPhoneOS SDK: #{device_sdk}", "iPhoneSimulator SDK: #{simulator_sdk}"
+          abort "iOS SDK #{minimum} or newer is required" if [device_sdk, simulator_sdk].min < minimum
+
+          runtimes = JSON.parse(IO.popen({ "DEVELOPER_DIR" => developer_dir }, %w[xcrun simctl list devices available -j], &:read))["devices"]
+          candidates = runtimes.flat_map do |runtime, devices|
+            next [] unless runtime =~ /\.iOS-(\d+(?:-\d+)*)\z/
+            ios = version.($1.tr("-", "."))
+            next [] if ios < minimum
+            devices.select { |device| ["iPhone 18 Pro", "iPhone 17"].include?(device["name"]) }.map { |device| [ios, device] }
+          end
+          ios, device = candidates.max_by(&:first)
+          abort "No iOS #{minimum}+ simulator found" unless device
+          puts "Simulator: #{device["name"]}, iOS #{ios}"
+          File.open(ENV.fetch("GITHUB_ENV"), "a") do |env|
+            env.puts "DEVELOPER_DIR=#{developer_dir}", "IOS_SDK=#{device_sdk}", "SIMULATOR_ID=#{device["udid"]}"
+          end
+          RUBY
+      - name: Build the pushed commit for iPhoneOS (Release)
+        run: |
+          set -o pipefail
+          xcodebuild -version | tee -a evidence/sdk.log
+          xcodebuild -project cpuY.xcodeproj -scheme cpuY -configuration Release \
+            -sdk "iphoneos$IOS_SDK" -destination 'generic/platform=iOS' -derivedDataPath .build-device \
+            CODE_SIGNING_ALLOWED=NO build | tee evidence/iphoneos-build.log
+          app=.build-device/Build/Products/Release-iphoneos/cpuY.app
+          for bundle in "$app" "$app/PlugIns/weedgetExtension.appex"; do
+            sdk=$(/usr/libexec/PlistBuddy -c 'Print DTSDKName' "$bundle/Info.plist")
+            echo "$(basename "$bundle") built with $sdk" | tee -a evidence/sdk.log
+            test "$sdk" = "iphoneos$IOS_SDK"
+          done
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = 4.1
+          ruby -rjson -e 'abort "Expected 64 bundled devices" unless JSON.parse(File.read(ARGV.first)).size == 64' "$app/devices.json"
+      - name: Run simulator UI tests
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$SIMULATOR_ID"
+          ruby -e 'require "xcodeproj"' || gem install --user-install xcodeproj --no-document
+          ruby ci/configure_smoke_tests.rb
+          xcodebuild -project cpuY.xcodeproj -scheme cpuYSmoke -configuration Debug \
+            -destination "id=$SIMULATOR_ID" -derivedDataPath .build \
+            -parallel-testing-enabled NO -resultBundlePath evidence/SmokeTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO test | tee evidence/ui-tests.log
+      - name: Export screenshots
+        if: always()
+        run: |
+          if [ -d evidence/SmokeTests.xcresult ]; then
+            xcrun xcresulttool export attachments --path evidence/SmokeTests.xcresult --output-path evidence/screenshots
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpuY-4.1-evidence
+          path: evidence
+          retention-days: 7
