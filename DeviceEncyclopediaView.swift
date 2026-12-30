@@ -62,12 +62,8 @@ struct DeviceEncyclopediaView: View {
     }
 
     private func loadDevices() {
-        guard let url = Bundle.main.url(forResource: "devices", withExtension: "json") else {
-            failedToLoad = true
-            return
-        }
         do {
-            let catalog = try JSONDecoder().decode([Device].self, from: Data(contentsOf: url))
+            let catalog = try Device.loadCatalog()
             devices = catalog.reversed().sorted { $0.year > $1.year }
             failedToLoad = false
         } catch {

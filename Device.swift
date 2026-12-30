@@ -20,4 +20,12 @@ struct Device: Codable, Identifiable {
         case name, year, chip, ram, storage, display, battery
         case faceID, touchID, dynamicIsland, connector, wirelessCharging, appleIntelligence
     }
+
+    /// The device encyclopedia bundled with the app.
+    static func loadCatalog() throws -> [Device] {
+        guard let url = Bundle.main.url(forResource: "devices", withExtension: "json") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try JSONDecoder().decode([Device].self, from: Data(contentsOf: url))
+    }
 }

@@ -27,6 +27,9 @@ struct MoreView: View {
                     }
                 }
                 Section {
+                    NavigationLink { AskView() } label: {
+                        Label { Text("Ask cpuY") } icon: { IconBadge(systemName: "sparkles", color: .purple) }
+                    }
                     NavigationLink { DeviceEncyclopediaView() } label: {
                         Label { Text("Device Encyclopedia") } icon: { IconBadge(systemName: "book.pages.fill", color: .orange) }
                     }
