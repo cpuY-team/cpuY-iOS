@@ -5,6 +5,7 @@ import UIKit
 /// into the marketing name and Apple silicon chip it actually corresponds to.
 /// Apple exposes no public API for this — every device-info app on the App Store
 /// ships an identifier table like this one, refreshed as new hardware ships.
+/// why we already have these in another file, oh yeah no sorry please continue...
 enum DeviceIdentity {
 
     struct Match {

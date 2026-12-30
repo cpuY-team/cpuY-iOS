@@ -304,3 +304,6 @@ final class DeviceStatusActivityManager: ObservableObject {
         }
     }
 }
+
+// i got core 2 quad in my new hot rod before i die i tried sli 
+// sorry i was too lazy to understand THESE FUCKING COMMENTS so i watched a bringus studio video
